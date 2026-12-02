@@ -79,6 +79,9 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "install-production": [
+            "@php composer2.6.6.phar install --no-dev --optimize-autoloader"
         ]
     },
     "conflict": {

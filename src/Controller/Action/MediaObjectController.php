@@ -37,7 +37,9 @@ class MediaObjectController
             throw new BadRequestHttpException('file extention is unknown.');
         }
 
-        $this->s3Service->sendFile($newName, $filePath);
+        if (null === $this->s3Service->sendFile($newName, $filePath)) {
+            throw new BadRequestHttpException('upload failed.');
+        }
 
         $mediaObject = (new MediaObject())
             ->setOriginalName($originalName)
