@@ -26,9 +26,14 @@ class PrimService
         $scheldules = [];
 
         $getScheldule = function (HttpClientInterface $httpClient, Station $station) use (&$scheldules) {
-            $tab = explode(':', $station->getStopId() ?? '');
+            // $tab = explode(':', $station->getStopId() ?? '');
+            // $code = end($tab);
+            // $monitoringRef = self::MONITORING_PREFIX.$code.':';
+            $stopId = $station->getStopId() ?? '';
+            $tab = explode(':', $stopId);
             $code = end($tab);
-            $monitoringRef = self::MONITORING_PREFIX.$code.':';
+            $prefix = str_contains($stopId, 'monomodalStopPlace') ? 'STIF:StopArea:SP:' : self::MONITORING_PREFIX;
+            $monitoringRef = $prefix.$code.':';
             $query = ['MonitoringRef' => $monitoringRef];
 
             try {
@@ -48,8 +53,15 @@ class PrimService
                         $call = $journey['MonitoredCall'];
                         $destination = $journey['DestinationName'][0]['value'];
                         $expectedTime = isset($call['ExpectedArrivalTime']) ? $call['ExpectedArrivalTime'] : $call['ExpectedDepartureTime'];
+
+                        $date = (new \DateTime($expectedTime))->setTimezone(new \DateTimeZone('Europe/Paris'));
+                        if ($date->getTimestamp() < time() - 60) {
+                            continue;
+                        }
+
                         $scheldules[$destination][] = [
-                            'time' => (new \DateTime($expectedTime))->setTimezone(new \DateTimeZone('Europe/Paris'))->format('H:i'),
+                            'time' => $date->format('H:i'),
+                            'timestamp' => $date->getTimestamp(),
                             'status' => $call['DepartureStatus'],
                             'isRealTime' => true,
                         ];
@@ -68,6 +80,11 @@ class PrimService
         $otherStations = $this->stationRepository->getAnotherStations($station);
         foreach ($otherStations as $otherStation) {
             $getScheldule($this->httpClient, $otherStation);
+        }
+
+        foreach ($scheldules as $destination => $times) {
+            usort($times, fn (array $a, array $b) => $a['timestamp'] <=> $b['timestamp']);
+            $scheldules[$destination] = $times;
         }
 
         return $scheldules;
