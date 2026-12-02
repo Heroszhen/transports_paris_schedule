@@ -49,7 +49,7 @@ class PrimService
                         $destination = $journey['DestinationName'][0]['value'];
                         $expectedTime = isset($call['ExpectedArrivalTime']) ? $call['ExpectedArrivalTime'] : $call['ExpectedDepartureTime'];
                         $scheldules[$destination][] = [
-                            'time' => (new \DateTime($expectedTime))->modify('+2 hours')->format('H:i'),
+                            'time' => (new \DateTime($expectedTime))->setTimezone(new \DateTimeZone('Europe/Paris'))->format('H:i'),
                             'status' => $call['DepartureStatus'],
                             'isRealTime' => true,
                         ];
@@ -65,9 +65,9 @@ class PrimService
         }
         $getScheldule($this->httpClient, $station);
 
-        $station2 = $this->stationRepository->getAnotherStation($station);
-        if ($station2 instanceof Station) {
-            $getScheldule($this->httpClient, $station2);
+        $otherStations = $this->stationRepository->getAnotherStations($station);
+        foreach ($otherStations as $otherStation) {
+            $getScheldule($this->httpClient, $otherStation);
         }
 
         return $scheldules;
