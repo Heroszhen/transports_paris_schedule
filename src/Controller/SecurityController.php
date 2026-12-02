@@ -74,6 +74,8 @@ final class SecurityController extends AbstractController
             $token = $this->jwtManager->create($user);
         } catch (\Exception $e) {
             $this->logger->error('app_get_login_token', [$e]);
+
+            throw new AccessDeniedHttpException('Access denied');
         }
 
         return $this->json(['token' => $token]);
