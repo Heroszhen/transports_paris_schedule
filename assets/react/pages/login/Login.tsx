@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import useUserStore, { getAuth, getGmailLoginToken, IAuth } from '../../stores/userStore';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useGoogleLogin, TokenResponse } from '@react-oauth/google';
+import { ToastContext } from '../../App';
 
 const Login = () => {
+  const { toast } = useContext(ToastContext);
   const { user } = useUserStore();
   const navigate = useNavigate();
   const [passwordType, setPasswordType] = useState<string>('password');
@@ -36,7 +38,12 @@ const Login = () => {
 
   const doLoginWithGmail = useGoogleLogin({
     onSuccess: async (tokenResponse: TokenResponse) => {
-      await getGmailLoginToken(tokenResponse);
+      if (!(await getGmailLoginToken(tokenResponse))) {
+        toast.error('Connexion Google refusée / 谷歌登录失败', {
+          autoClose: 1000,
+          theme: 'light',
+        });
+      }
     },
   });
 
