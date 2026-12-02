@@ -26,19 +26,22 @@ function App() {
           options.headers.set('Content-Type', 'application/merge-patch+json');
         }
 
-        const response = await originalFetch(url, options);
-        const clonedResponse = response.clone();
-        if (clonedResponse.ok === false) {
-          try {
+        let response;
+        let clonedResponse;
+        try {
+          response = await originalFetch(url, options);
+
+          clonedResponse = response.clone();
+          if (clonedResponse.ok === false) {
             const jsonResponse = await clonedResponse.json();
             let msg = '';
-            if (jsonResponse.message) msg += jsonResponse.message + '<br>';
+            if (jsonResponse.message) msg += jsonResponse.message + ' ';
             if (jsonResponse.violations) {
               for (const entry of jsonResponse.violations) {
-                msg += `${entry['propertyPath']} : ${entry['message']}<br>`;
+                msg += `${entry['propertyPath']} : ${entry['message']} `;
               }
             }
-            if (jsonResponse['hydra:description']) msg += jsonResponse['hydra:description'] + '<br>';
+            if (jsonResponse['hydra:description']) msg += jsonResponse['hydra:description'] + ' ';
 
             if (msg !== '') {
               toast.error(msg, {
@@ -46,16 +49,16 @@ function App() {
                 theme: 'light',
               });
             }
-          } catch {
-          } finally {
-            setIsLoading(false);
-            if (clonedResponse.status === 401) {
-              navigate('/logout');
-            }
+          }
+        } catch {
+        } finally {
+          setIsLoading(false);
+          if (clonedResponse?.status === 401) {
+            navigate('/logout');
           }
         }
 
-        setIsLoading(false);
+        if (!response) throw new Error('Erreur réseau');
 
         return response;
       };

@@ -265,7 +265,7 @@ const Scheldule = () => {
                         <div className="ms-1 me-1 bg-white p-2">
                           <h5>{schelduleKey}</h5>
                           {scheldules[schelduleKey]
-                            .filter(scheldule => scheldule.status !== 'cancelled')
+                            .filter((scheldule) => scheldule.status !== 'cancelled')
                             .map((scheldule, key) => {
                               return <div key={key}>{scheldule.time}</div>;
                             })}
